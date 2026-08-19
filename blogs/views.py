@@ -1,5 +1,9 @@
 from django.shortcuts import redirect, render, HttpResponse, get_object_or_404
-from .models import Category, Blogs,About
+from .models import Category, Blogs, About
+from django.db.models import Q
+from .forms import Registrationform
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib import auth 
 
 # Create your views here.
 def home(request):
@@ -46,4 +50,60 @@ def blogs(request, slug):
         'single_blog' : single_blog,
     }
     return render(request, 'blogs.html', context)
+
+def search(request):
+
+    keyword = request.GET.get('keyword')
+    blogs = Blogs.objects.filter(Q(title__icontains =  keyword)  | Q(short_description__icontains = keyword)| Q(blog_body__icontains= keyword),  status ='Published')
+
+    context = {
+        'blogs': blogs,
+        'keyword': keyword,
+    }
+    return render(request, 'search.html', context)
+
+def register(request): 
+    if request.method == 'POST':
+        form = Registrationform(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('home')
+    else: 
+        form = Registrationform()
+
+
+    context = {
+        'form' : form,
+    }
+
+    return render(request, "registration/register.html", context)
+
+
+def login(request):
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data = request.POST)
+        if form.is_valid():
+            username = form.cleaned_data.get('username')
+            password = form.cleaned_data.get('password')
+
+            user = auth.authenticate(request, username=username, password=password)
+
+            if user is not None:
+                auth.login(request, user)
+                return redirect('home')
+
+    else:
+        form = AuthenticationForm()
+   
+
+
+    context = {
+            'form' : form,
+        }
+
+    return render(request, "registration/login.html", context)
+
+def logout(request):
+    auth.logout(request)
+    return redirect('login')
  
