@@ -7,21 +7,22 @@
            class="px-4 py-2 rounded-md font-medium {% if '/dashboard/' == request.path %} bg-yellow-400 text-gray-900 {% else %} text-gray-700 hover:bg-gray-200 transitio {% endif %}">
             Dashboard
         </a>
-       {% comment %}
-        <a href=""
-           class="px-4 py-2 rounded-md text-gray-700 hover:bg-gray-200 transition">
-            Users
-        </a> {% endcomment %}
 
         <a href="{% url 'category' %}"
            class="px-4 py-2 rounded-md {% if '/category/' in request.path %} bg-yellow-400 text-gray-900 {% else %} text-gray-700 hover:bg-gray-200 transition {% endif %}">
             Categories
         </a>
 
-        <a href=""
-           class="px-4 py-2 rounded-md text-gray-700 hover:bg-gray-200 transition">
+        <a href="{% url 'posts' %}"
+           class="px-4 py-2 rounded-md {% if '/posts/' in request.path %} bg-yellow-400 text-gray-900 {% else %} text-gray-700 hover:bg-gray-200 transition {% endif %}">
             Posts
         </a>
+        {% if perms.auth.view_user %}
+        <a href="{% url 'users' %}"
+           class="px-4 py-2 rounded-md {% if '/users/' in request.path %} bg-yellow-400 text-gray-900 {% else %} text-gray-700 hover:bg-gray-200 transition {% endif %}">
+            Users
+        </a> 
+        {% endif %}
 
         <a href=""
            class="px-4 py-2 rounded-md text-gray-700 hover:bg-red-100 hover:text-red-600 transition">
